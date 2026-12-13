@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
+
+## Unreleased
+
+First version, moved from the coco-workshop working notes into a public repository.
+
+- GIME87 measurements (stock CoCo 3, 2026-12-10 to 2026-12-13): interrupt, sync and frame timing; native modes and
+  LPF; video widths; FIRQ; horizontal phase per video mode; scroll and screen-start registers mid-frame; 50 Hz;
+  lost HBORDs on $FF92 reads; CoCo-mode phase for all eight HRES values (GCOCO, new).
+- GIME-Z turbo measurements (Athena, 2026-11-27 and 2026-12-12).
+- Test programs (GTIMING, GRASTER, GPHASE, GRASTER2, GSCR1-6D, GWIDE, GRACE, GRACEB, GCOCO, GZIO) with a
+  Python builder; analysis scripts; logic-analyser captures.

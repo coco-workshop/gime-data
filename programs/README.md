@@ -1,0 +1,71 @@
+# Test programs
+
+6809 programs that measure GIME timing on a real CoCo 3. Each one sets every GIME and PIA register it depends on and
+runs until reset, so the results don't depend on what ran before. They run the same on a stock CoCo 3, a replica
+board and a GIME replacement, so results can be compared directly. Measured results are in
+[gime87](../gime87/README.md) and [gimez](../gimez/README.md).
+
+## Build
+
+```
+python3 programs/build.py GIMETEST.DSK
+```
+
+This writes one `.BIN` per program (Disk BASIC `LOADM` format) next to the sources, plus a 35-track Disk BASIC disk
+image holding all of them. `build.py` contains a small 6809 assembler for the subset these programs use, so it needs
+only Python 3. lwasm produces the same bytes: `lwasm --format=decb -o GTIMING.BIN gtiming.asm`.
+
+Run a program with `LOADM"GTIMING":EXEC`, using its own name. Every program sets its own CPU speed.
+
+Two generators write some of the sources. The `.asm` files are the source of record; rerun a generator only to change
+the programs:
+
+- `gscroll_gen.py` writes `gscr1.asm` to `gscr5.asm`.
+- `gracegen.py` writes `grace.asm` and `graceb.asm` from `gtiming.asm`.
+
+## Programs
+
+| Program | Measures | How it is read |
+|---|---|---|
+| GTIMING | HBORD, VBORD and timer interrupt timing at 0.89 and 1.79 MHz. Lost-interrupt count over 60 frames. Timer reload (n+1 vs n+2). Interrupt-enable latching. HBORD/VBORD windows. Native-mode line counts. | analyser + on-screen hex counts |
+| GRASTER | Mid-line palette-change staircase (256-pixel graphics) | photo + analyser |
+| GPHASE | Each video mode held in turn, to show where /HS sits against E | analyser |
+| GRASTER2 | Mode change mid-frame: top half 256-pixel, bottom half 128-pixel graphics | photo + analyser |
+| GSCR1 | Screen start ($FF9D/$FF9E) written mid-picture | photo |
+| GSCR2 | Horizontal offset ($FF9F) written at every HBORD | photo |
+| GSCR3 | $FF9F written mid-line | photo |
+| GSCR4 | Fine vertical scroll ($FF9C) written mid-picture | photo |
+| GSCR5 | Horizontal virtual screen (HVEN) wrap | photo |
+| GSCR6, GSCR6A-D | Where in the line $FF9F is taken: one write per text row, each 8 dots later than the row above. Covers 40, 32, 64 and 80 columns. | photo |
+| GWIDE | HBORD/VBORD in the remaining video widths, CoCo mode, and 50 Hz with each LPF | analyser + on-screen counts |
+| GRACE, GRACEB | Whether a $FF92 read on the cycle HBORD is set loses it: CoCo mode HRES 000 / 101 | on-screen counts |
+| GCOCO | /HS and HBORD phase, and lost HBORDs, in CoCo mode for all eight $FF99 HRES values | analyser + on-screen counts |
+| GZIO | Whether ROM, PIA and cartridge cycles are stretched in turbo (GIME-Z) | on-screen counts |
+
+The header comment of each `.asm` file explains its method and its on-screen layout.
+
+## Logic analyser connections
+
+8 channels at 24 MHz are enough (an fx2lafw-type analyser with sigrok-cli was used). IC numbers are for the
+26-3334 board.
+
+| Channel | Signal | Where |
+|---|---|---|
+| D0 | E | 6809 pin 34 |
+| D1 | Q | 6809 pin 35 |
+| D2 | R/W | 6809 pin 32 |
+| D3 | /IRQ | 6809 pin 3 |
+| D4 | /HS | PIA0 ($FF00, IC5) CA1, 6821 pin 40 |
+| D5 | /FS | PIA0 ($FF00, IC5) CB1, 6821 pin 18 |
+| D6 | marker A (program phase) | PIA1 ($FF20, IC4) PA7, 6821 pin 9 |
+| D7 | marker B (pulses: interrupt seen, or setting number) | PIA1 ($FF20, IC4) PA6, 6821 pin 8 |
+
+Connect the analyser's ground clip to board ground. Example capture, which triggers on marker A rising:
+
+```
+sigrok-cli -d fx2lafw --config samplerate=24m --samples 2400000 \
+  --channels D0=E,D1=Q,D2=RW,D3=IRQ,D4=HS,D5=FS,D6=MA,D7=MB --triggers MA=r --wait-trigger -o gtrig.sr
+```
+
+GWIDE and GCOCO need a longer capture (`--samples 72000000`, 3 s) taken while the program is cycling through its
+settings. The scripts in [`analysis/`](../analysis/) measure the captures.

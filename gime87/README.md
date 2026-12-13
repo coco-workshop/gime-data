@@ -1,0 +1,210 @@
+# GIME87 timing: interrupts, sync and frame, measured
+
+Shared reference for anything whose software or hardware depends on CoCo 3 video or interrupt timing: games (raster
+splits, music timers, frame pacing), tools, GIME replacements and emulator checks. Started 2026-12-10.
+Rule for this file: every measurement of this kind goes here, with who measured it, on what, and how.
+
+Each value says where it came from:
+- **measured**: logic analyser or on-screen count on Daniel Spears' machine, with the date;
+- **files**: read from a design, emulator or documentation source (named);
+- **to measure**: not yet known.
+
+## Machine and method (2026-12-10)
+- Stock Tandy CoCo 3 (26-3334 board) with its original **GIME87** (1987 GIME), an **HD6309 in 6809 mode** on a Bysontech
+  DAT board in the CPU socket; FujiNet cartridge and serial cable attached (no path to /IRQ or the GIME's timing; XRoar
+  agrees wherever it models the same thing). The measured items are the GIME's; the CPU only polls and counts.
+- Test program **GTIMING** ([`programs/gtiming.asm`](../programs/gtiming.asm); every test program is in
+  [`programs/`](../programs/README.md)). Sets every GIME register it uses, interrupts masked,
+  polls $FF92. CoCo-compatible mode ($FF90 = $EC, $FF98/$FF99 = 0, $FF9C = $0F, $FF9D = $E0, as BASIC sets them).
+- HiLetgo 8-channel 24 MHz analyser (41.7 ns per sample), sigrok-cli. Channels: E (6809 pin 34), Q (35), R/W (32),
+  /IRQ (3), /HS = PIA0 IC5 pin 40 (CA1), /FS = PIA0 IC5 pin 18 (CB1), markers on PIA1 IC4 pins 9 and 8 (PA7, PA6).
+- [`captures/`](../captures/) holds the captures. From the repository root,
+  `python3 analysis/analyse.py captures/gtrig-*.sr captures/count-phase-*.sr` reproduces every number in this section.
+
+## CoCo-compatible mode (measured 2026-12-10, same at 0.89 and 1.79 MHz)
+
+| Item | GIME87 | Notes |
+|---|---|---|
+| Line (/HS period) | **63.71 us** | 912 dots of 28.636 MHz = 63.69 us |
+| /HS low | **5.04 us** | |
+| Frame (/FS period) | **16 753.3 us = 263 lines** | also from the on-screen count: 60 frames = 15 780 HBORDs |
+| /FS low | **254.8 us = 4 lines** | |
+| HBORD | /IRQ falls **11.17 us before /HS falls** | not "on the falling edge of HSYNC" as often written |
+| VBORD | /IRQ falls **1783.6 us before /FS falls** | 28 lines before /FS, 9.6 us after an /HS fall |
+| Timer, line clock (TINS = 0) | ticks **on the /HS falling edge** | |
+| Timer, fast clock (TINS = 1) | **279.4 ns** per count | reload 99 gave 27.94 us |
+| Timer reload | **n + 1** | 1987 GIME; reload 6 on the line clock = every 7 lines |
+| $FF92 read | **never loses an interrupt** in this mode ($FF99 = 0) | HBORD + timer polled at both speeds, 60 frames: none lost. Other modes can: see [Lost HBORDs](#lost-hbords) |
+| CPU clock | E 1.125 us (0.89 MHz) / 0.542 us (1.79 MHz), 50 % duty; Q leads E by a quarter cycle | |
+
+On-screen GTIMING results (HB = HBORDs in 60 frames, TM = timer interrupts with reload 6 on the line clock):
+stock CoCo 3 3DA4 / 08CE at both speeds.
+
+## Native CoCo 3 modes (measured 2026-12-10, GTIMING screen counts over 10 frames and analyser at 16 MHz)
+
+| $FF99 LPF (bits 6-5) | Documented | Frame | VBORD: /IRQ falls before /FS falls |
+|---|---|---|---|
+| 00 | 192 lines | **263 lines** | **1783.6 us** (28 lines), as CoCo-compatible mode |
+| 01 | 200 lines | **263** | **1465.1 us** (5 lines later) |
+| 10 | reserved ("zero/infinite") | **263: /HS and /FS keep running** | **none: VBORD never comes** |
+| 11 | 225 lines | **263** | **764.4 us** (16 lines later) |
+
+- HBORD is 11.2 us before the /HS fall in every mode. The visible line count moves VBORD, not the frame.
+- LPF 10: sync continues and the whole screen becomes border (with a black border the monitor shows black; it does
+  not lose sync). Sock Master's GIME reference: set during the vertical border it gives zero lines (all border),
+  during graphics infinite lines; "mostly useless", perhaps a vertical overscan trick. No software, demo or game known
+  to use it (searched 2026-12-10: Sock Master's reference, cococommunity.net, MAME gime.cpp notes).
+- **Enabling an interrupt while its source is active (measured, GTIMING latch test, 32 random trials each):** a
+  disabled source never shows in $FF92. Enabling it after its event and reading $FF92 at once: HBORD set 18/32,
+  VBORD 9/32, timer 1/32 (chance). The timer is an event; HBORD and VBORD act as levels ("in the horizontal / vertical
+  border"): enable one inside the border and it fires at once.
+- **HBORD / VBORD windows (measured, GTIMING sweep, CoCo-compatible mode):** the HBORD level is active from HBORD for
+  about 28 us (ends 27-30 us after it), inactive for the ~35 us active picture; the VBORD level is active from VBORD for
+  about 64-73 lines, i.e. the 71 lines outside a 192-line picture in a 263-line frame. Precision +-1.4 us / +-4.5 lines.
+  Native modes not swept yet.
+- Captures `captures/native-modes-a.sr`, `-b.sr` hold all four modes; `analysis/analyse.py` splits them by mode.
+
+## Video widths, FIRQ and CPU clock (measured 2026-12-10)
+
+| $FF99 HRES / $FF98 | HBORD: /IRQ falls before /HS falls | VBORD: /IRQ falls before /FS falls |
+|---|---|---|
+| hr0 = 0: 256 / 512 px graphics, 32 / 64 column text | **11.17 us (160 dots)** | **1783.6 us** |
+| hr0 = 1: 320 / 640 px graphics, 40 / 80 column text | **6.70 us (96 dots)** | **1783.6 us** |
+
+- HBORD depends only on hr0: 64 dots later for the 640-dot widths. hr2 and text / graphics change nothing. VBORD is at
+  the /FS dot in every width. (XRoar's 1986 formula moves HBORD 66 dots and VBORD by width.) `captures/widths.sr`.
+- FIRQ ($FF93) behaves as IRQ: HBORD counted over 10 frames 263 lines a frame; enabling during the border fires at
+  once (16 / 32 HBORD, 12 / 32 VBORD random trials, the same as IRQ within the spread).
+- E / Q from the captures: 0.89 MHz period 1125 ns, E high ~560-580 ns, Q rises ~290 ns before E; 1.79 MHz period
+  ~559 ns, E high ~290-310 ns, Q rises ~125-140 ns before E (all within one analyser sample of the 28.636 MHz master
+  clock divisions: 16 / 8 and 8 / 4 periods of 34.9 ns).
+
+## Horizontal phase and mid-line raster (measured 2026-12-10)
+Programs GRASTER (mid-line palette staircase), GPHASE (every video mode held for the analyser) and GRASTER2 (top half
+256-pixel, bottom half 128-pixel graphics), in `programs/graster.asm`, `gphase.asm`, `graster2.asm`;
+`analysis/phase.py` measures the captures (`captures/graster-*.sr`, `gphase-*.sr`, `graster2-*.sr`). Photos through an RGB2HDMI (re-locks to each /HS).
+
+**/HS, HBORD and the picture move against the CPU clock (E) with the video mode; /FS and VBORD do not.**
+
+| Mode ($FF98 / $FF99 HRES) | E falls after /HS | /HS shift vs 128-px graphics | /FS after /HS |
+|---|---|---|---|
+| graphics HRES 0-1 (16 / 20 bytes a row) | 1.6 dots | 0 | 133 dots |
+| graphics HRES 2-3 (32 / 40) | 5.6 | 4 earlier | 137 |
+| graphics HRES 4-5 (64 / 80) | 7.6 | 6 earlier | 139 |
+| graphics HRES 6-7 (128 / 160) | 1.6 | 8 later | 125 |
+| text HRES 0-3 (with or without attributes); CoCo mode with $FF99 HRES 000-011 (HRES 000 as BASIC leaves it) | 5.6 | 4 earlier | 137 |
+| text HRES 4-7; CoCo mode with $FF99 HRES 100-111 | 7.6 | 6 earlier | 139 |
+
+- E phase is taken mod one E cycle and is the same at 0.89 and 1.79 MHz. The shift depends only on the mode: 80 mode
+  writes at stepped points in the line gave the same result. 1 dot = 69.8 ns.
+- A mode change makes that one line longer or shorter by the difference (e.g. 908, 910, 916, 926 dots).
+- HBORD stays 160 dots before /HS (hr0 = 0). VBORD falls 2 dots before the /FS dot, 28 lines earlier (192 lines).
+- Visible to software: in GRASTER2's 128-pixel half, SYNC on HBORD wakes, and every write after it lands, one CPU
+  cycle later than in the 256-pixel half.
+- Mid-line palette writes (GRASTER, 1.79 MHz): each extra CPU cycle moves the colour change exactly 8 dots; clean
+  edges, no glitch dots seen through the RGB2HDMI.
+- Practical: a raster routine timed in one mode can land a cycle off in another; time it in the mode it will run in.
+
+## Other modes and 50 Hz (measured 2026-12-13, GWIDE: analyser at 24 MHz and a photo of its counts)
+Program `programs/gwide.asm`; capture `captures/gwide.sr`, measured with `analysis/gwide_analyse.py`.
+
+| Setting | HBORD before /HS fall | VBORD before /FS fall | Lines a frame |
+|---|---|---|---|
+| 60 Hz, native graphics or text, hr0 = 0 (HRES x00, x10: incl. 110) | 11.2 us (160 dots) | 28 lines | 263 |
+| 60 Hz, native graphics or text, hr0 = 1 (incl. 011, 111) | 6.7 us (96 dots) | 28 lines | 263 |
+| 60 Hz, CoCo mode, $FF99 HRES 000 / 001 / 101 | 160 dots in all three (hr0 does not move it in CoCo mode) | 28 lines | 263 |
+| **50 Hz** ($FF98 bit 3), native graphics HRES 000, LPF 0 / 1 / 3 | 160 dots | **52 / 47 / 36 lines** | **314** |
+| 50 Hz, LPF 2 | 160 dots | no regular VBORD (two seen, 293.3 and 292.9 lines before /FS, off the line grid) | 314 |
+| 50 Hz bit in CoCo mode | 160 dots | 52 lines | 314 (the bit works in CoCo mode) |
+
+/HS and HBORD move together with the per-mode phase above, in every mode tried. At 50 Hz the line (63.71 us), /HS low
+(5.04 us) and /FS low (4 lines) are unchanged; VBORD moves 24 lines further from /FS than at 60 Hz (52 vs 28 for
+192 lines) and the frame gains 51 lines. Where the extra lines sit around the picture is not measured yet.
+
+### Lost HBORDs
+
+In text HRES 110 / 111 and CoCo mode with HRES 101, a program polling $FF92 every
+8 cycles lost one HBORD on every other frame (always the same line, one or two after VBORD's; /IRQ never fell for it):
+4-5 fewer in 2630. Stepped-read test GRACE (2026-12-13, CoCo mode HRES 000, 1.79 MHz): a single $FF92 read moved one
+CPU cycle at a time across the HBORD set point **never lost it** (15 trials per cycle, 32 cycles; the read switches from
+missing it to seeing it between two adjacent cycles). Repeated in CoCo HRES 101 (GRACEB, one of the modes that lost
+them): the read at one cycle **lost the HBORD in all 15 trials, in every round**; the cycles either side behave as in
+HRES 000. **So a GIME87 $FF92 read that lands on the moment HBORD is set clears the flag without returning it** (and
+/IRQ never falls for it). The window is narrower than one CPU cycle: whether a read can land in it depends on the
+mode's dot phase against the CPU clock (HRES 000: no; HRES 101: yes). Not measured yet: the window's exact position
+and width, and whether VBORD, the timer and FIRQ ($FF93) behave the same.
+
+### CoCo mode, all eight HRES values (measured 2026-12-13, GCOCO)
+
+Program `programs/gcoco.asm` (GWIDE's method in CoCo-compatible mode, $FF98 = 0, $FF99 HRES 000-111, 1.79 MHz);
+capture `captures/gcoco.sr` (HRES 001-111; HRES 000 fell outside the 3 s capture) and a photo of its counts (HBORDs in
+10 frames, hex). Edge positions are averages over about 500 edges per setting; 1 analyser sample = 41.7 ns.
+
+| $FF99 HRES | /HS fall after E fall | HBORD /IRQ fall after E fall | /FS fall after /HS fall | HBORDs counted (2630 = none lost) |
+|---|---|---|---|---|
+| 000 | not captured | not captured | not captured | 0A46 |
+| 001, 010, 011 | +165 ns | +176 ns | 9.54-9.58 us | 0A46 |
+| 100, 110, 111 | +25 ns | +36 ns | 9.67-9.71 us | 0A41 |
+| 101 | +25 ns | +36 ns | 9.67-9.71 us | 0A42 |
+
+- In CoCo mode the horizontal phase follows $FF99 HRES bit 2 as written: with it set, /HS and HBORD come 140 ns
+  (2 dots) earlier against E, as native text HRES 4-7 in the table above. /FS does not move (its fall sits 208-250 ns
+  after an E fall in every setting; 2 edges per setting, so coarse), so /FS falls 2 dots later after /HS.
+- Unchanged in every setting: 263 lines, /HS low 5.04 us, /FS low 4 lines, HBORD 11.2 us before /HS, VBORD 28.0 lines
+  before /FS.
+- Every setting whose HBORD /IRQ falls 36 ns after E lost about 5 HBORDs in 2630 while polling $FF92; the +176 ns
+  settings lost none. HRES 000's phase is not measured; its count (0A46) matches the +176 ns group.
+- Native modes not covered by this table: GWIDE's native graphics HRES 110 / 111 (settings 4-5) put the HBORD /IRQ fall 104 ns
+  before an E fall, and lost none.
+
+## Scroll and screen-start registers mid-frame (photographed 2026-12-12, 1.79 MHz)
+Programs GSCR1-GSCR6D (`programs/gscr1.asm`-`gscr6d.asm`; GSCR1-5 generated by `programs/gscroll_gen.py`): native 40-column text, 8 lines a row;
+screen A at physical $74000 holds A-Z, screen B at $76000 holds 0-9. Photos through an RGB2HDMI (not kept here).
+
+| Test | Write | GIME87 shows | Meaning |
+|---|---|---|---|
+| GSCR1 | $FF9D/$FF9E screen start changed at the 171st HBORD (mid-picture) | screen A only | screen start is taken once per frame |
+| GSCR2 | $FF9F horizontal offset = line count (mod 16) at every HBORD | every line starts at its own offset (glyphs scrambled line by line) | $FF9F written at HBORD applies to the line that follows |
+| GSCR3 | $FF9F = 0 at HBORD, then 4 (8 characters) about 70 CPU cycles later, mid-picture | unshifted, rows start "ABCD" | $FF9F is taken once per line, after HBORD and before the mid-line write |
+| GSCR4 | $FF9C fine vertical scroll 0 -> 3 at the 171st HBORD | no change | fine scroll is taken once per frame |
+| GSCR5 | $FF9F = $FC (256-byte rows, offset 248) | each row wraps within its own 256 bytes ("OPQRSTUV" then "ABCD") | horizontal wrap stays in the row |
+| GSCR6 | $FF9F = 4 in each text row, row r writing 8r dots later than row 0 (row 0 at GSCR3's timing, row 12 at GSCR2's); reset to 0 after the picture start | rows 0-11 shifted 8 characters, rows 12-23 unshifted (photographed 2026-12-12) | $FF9F is taken between 18 and 10 dots before the first picture dot |
+| GSCR6A / 6B | GSCR6 in 32 / 64-column text (256-dot picture, which starts 64 dots later in the line than 40 columns) | every row shifted, rows 0-23 (photographed 2026-12-12) | in these modes $FF9F is taken later than the latest write (64 dots after the 40-column take window, so under 50 dots before the first picture dot) |
+| GSCR6C | GSCR6 in 80-column text (640-dot picture, as 40 columns) | rows 0-11 shifted, 12-23 unshifted (photographed 2026-12-12) | same as 40 columns |
+| GSCR6D | GSCR6A with every write 64 dots later (row r writes 170 - 8r dots before the 32-column picture) | rows 0-19 shifted, 20-23 unshifted (photographed 2026-12-12) | taken between 18 and 10 dots before the first picture dot, as in 40 columns |
+
+- When $FF9F is taken (from GSCR2 and GSCR3 together; write positions from a cycle-level simulation whose dot timing
+  matches the GPHASE measurements above): GSCR3's write of 0 lands 106 dots before the line's first picture dot and
+  is taken; GSCR2's write lands 10 dots before it and is not taken for that line (the line shows the previous write).
+  So $FF9F is taken once per line, between 106 and 10 dots before the first picture dot (1.79 MHz: 12 CPU cycles).
+- GSCR6 (`gscr6.asm`) steps that write one CPU cycle (8 dots) per text row across the range: row 11's write, 18 dots
+  before the first picture dot, is taken; row 12's, 10 dots before, is not. **$FF9F is taken between 18 and 10 dots
+  before the line's first picture dot.** Measured: which rows are shifted (photo). From the simulation: where each
+  row's write lands. Not resolved: the exact dot inside that 8-dot window.
+- Other text widths (GSCR6A-C, same program with only $FF99 changed; write positions from the same simulation, whose
+  per-mode horizontal phase matches the GPHASE measurements above): 80 columns takes $FF9F where 40 columns does.
+  In 32 and 64 columns, where HBORD comes 64 dots earlier and the picture starts 64 dots later, every write was
+  taken, the latest landing 50 dots before the first picture dot. So the take point follows the picture start, not
+  /HS or HBORD. GSCR6D (the 32-column writes 64 dots later) pins it: **in both picture widths $FF9F is taken
+  between 18 and 10 dots before the line's first picture dot.** Graphics modes not tested (assumed to follow the
+  text mode of the same picture width).
+
+## Emulators compared (files / their own runs)
+
+| | Lines | Timer reload | Loses interrupts | Source |
+|---|---|---|---|---|
+| **GIME87 (reference)** | **263** | **n+1** | **no** | measured |
+| XRoar (web build, coco3, 2026-12-10) | 263 | n+2 (its default 1986 GIME) | no | GTIMING in XRoar |
+| MAME gime.cpp | | n+2 in effect (its 1987 flag is off) | no (returns and clears in one step) | source |
+
+XRoar's built-in CoCo 3 profiles (coco3, coco3h, coco3p, coco3ph) all emulate the 1986 GIME (`vdg-type gime1986`, from
+XRoar's source, 2026-12); a GIME87 comparison needs `-vdg-type gime1987` (XRoar's 1987 constants: timer n+1, /HS
+72 dots, which match the measurements above). The XRoar row is the 1986 setting; XRoar comparisons from now on use gime1987.
+
+## Practical notes
+- BASIC leaves PIA0's field-sync interrupt on; PIA0's IRQA/IRQB share the CPU's /IRQ with the GIME. A program that
+  polls the GIME should turn PIA0's interrupts off ($FF01/$FF03 bit 0) and read $FF00/$FF02 to clear the flags.
+- In CoCo-compatible mode $FF9D supplies the top bits of the screen address: clearing it moves the text screen out of
+  the top 64K.
+- Writing $FFD9 with $5A has a meaning only on a GIME-Z or a replacement that copies its turbo (see
+  [gimez](../gimez/README.md)); a GIME87 treats it as a plain 1.79 MHz select. GTIMING never writes $5A there.
