@@ -4,6 +4,8 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- GIME87 at 0.89 MHz (GCOCOS, GWIDES): mode phases and counts; where the $FF92 read-loss window lies.
+
 First version, moved from the coco-workshop working notes into a public repository.
 
 - GIME87 measurements (stock CoCo 3, 2026-12-10 to 2026-12-13): interrupt, sync and frame timing; native modes and

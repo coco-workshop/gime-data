@@ -22,6 +22,7 @@ the programs:
 
 - `gscroll_gen.py` writes `gscr1.asm` to `gscr5.asm`.
 - `gracegen.py` writes `grace.asm` and `graceb.asm` from `gtiming.asm`.
+- `slowgen.py` writes `gwides.asm` and `gcocos.asm` from `gwide.asm` and `gcoco.asm`.
 
 ## Programs
 
@@ -40,6 +41,7 @@ the programs:
 | GWIDE | HBORD/VBORD in the remaining video widths, CoCo mode, and 50 Hz with each LPF | analyser + on-screen counts |
 | GRACE, GRACEB | Whether a $FF92 read on the cycle HBORD is set loses it: CoCo mode HRES 000 / 101 | on-screen counts |
 | GCOCO | /HS and HBORD phase, and lost HBORDs, in CoCo mode for all eight $FF99 HRES values | analyser + on-screen counts |
+| GWIDES, GCOCOS | GWIDE and GCOCO with the rounds at 0.89 MHz (made by `slowgen.py`) | analyser + on-screen counts |
 | GZIO | Whether ROM, PIA and cartridge cycles are stretched in turbo (GIME-Z) | on-screen counts |
 
 The header comment of each `.asm` file explains its method and its on-screen layout.
@@ -67,5 +69,5 @@ sigrok-cli -d fx2lafw --config samplerate=24m --samples 2400000 \
   --channels D0=E,D1=Q,D2=RW,D3=IRQ,D4=HS,D5=FS,D6=MA,D7=MB --triggers MA=r --wait-trigger -o gtrig.sr
 ```
 
-GWIDE and GCOCO need a longer capture (`--samples 72000000`, 3 s) taken while the program is cycling through its
+GWIDE, GCOCO and their 0.89 MHz versions need a longer capture (`--samples 120000000`, 5 s) taken while the program is cycling through its
 settings. The scripts in [`analysis/`](../analysis/) measure the captures.

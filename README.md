@@ -95,6 +95,7 @@ The 1986 GIME is not measured here; where emulators model it, [gime87/README.md]
 | `graster2-1.sr`, `graster2-2.sr` | GRASTER2 | Mode switch mid-frame |
 | `gwide.sr` | GWIDE | Settings 2-17: native widths, CoCo mode, 50 Hz |
 | `gcoco.sr` | GCOCO | CoCo mode with $FF99 HRES 001-111 |
+| `gwides.sr`, `gcocos.sr` | GWIDES, GCOCOS | GWIDE and GCOCO at 0.89 MHz (settings 2-17 / 2-8) |
 
 ## Adding to it
 
