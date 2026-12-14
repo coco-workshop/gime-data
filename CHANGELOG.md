@@ -4,6 +4,8 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- Data bus during a $FF92 read (the flag reaches the bus mid-read); /FIRQ fall and release against E.
+
 - GRACEX: FIRQ ($FF93), VBORD and the timer stepped-read results, their phases against E, and the read-loss window
   narrowed to closing between 36 and 74 ns after the read's E fall; /IRQ release after a read (56-60 ns).
 

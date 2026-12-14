@@ -98,6 +98,7 @@ The 1986 GIME is not measured here; where emulators model it, [gime87/README.md]
 | `gcoco.sr` | GCOCO | CoCo mode with $FF99 HRES 001-111 |
 | `gwides.sr`, `gcocos.sr` | GWIDES, GCOCOS | GWIDE and GCOCO at 0.89 MHz (settings 2-17 / 2-8) |
 | `gracex.sr` | GRACEX | Calibration: where VBORD and timer interrupts land against E |
+| `gwide_db4.sr`, `gracex_firq.sr` | GWIDE, GRACEX | Channels D4 / D5 on data bit 4 and /FIRQ instead of /HS and /FS |
 
 ## Adding to it
 
