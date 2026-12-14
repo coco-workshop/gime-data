@@ -4,6 +4,8 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- GKEY (keyboard interrupt flag is edge-latched) and GTIMW (timer response to writes, 16-bit stores and zero).
+
 - Data bus during a $FF92 read (the flag reaches the bus mid-read); /FIRQ fall and release against E.
 
 - GRACEX: FIRQ ($FF93), VBORD and the timer stepped-read results, their phases against E, and the read-loss window

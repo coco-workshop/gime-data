@@ -23,6 +23,7 @@ the programs:
 - `gscroll_gen.py` writes `gscr1.asm` to `gscr5.asm`.
 - `gracegen.py` writes `grace.asm` and `graceb.asm` from `gtiming.asm`.
 - `gracexgen.py` writes `gracex.asm` (`quick`: 2 trials and short holds, for a simulator or emulator).
+- `gkeygen.py` and `gtimwgen.py` write `gkey.asm` and `gtimw.asm` from `gtiming.asm`.
 - `slowgen.py` writes `gwides.asm` and `gcocos.asm` from `gwide.asm` and `gcoco.asm`.
 
 ## Programs
@@ -44,6 +45,8 @@ the programs:
 | GCOCO | /HS and HBORD phase, and lost HBORDs, in CoCo mode for all eight $FF99 HRES values | analyser + on-screen counts |
 | GWIDES, GCOCOS | GWIDE and GCOCO with the rounds at 0.89 MHz (made by `slowgen.py`) | analyser + on-screen counts |
 | GRACEX | GRACE's stepped read for FIRQ ($FF93), VBORD and the timer at both speeds, with an analyser calibration pass | on-screen counts + analyser |
+| GKEY | Keyboard interrupt flag ($FF92 bit 1): latched edge or level? | on-screen counts while a key is held |
+| GTIMW | Timer response to $FF94 / $FF95 writes, 16-bit stores and zero | on-screen times |
 | GZIO | Whether ROM, PIA and cartridge cycles are stretched in turbo (GIME-Z) | on-screen counts |
 
 The header comment of each `.asm` file explains its method and its on-screen layout.
