@@ -142,7 +142,7 @@ capture `captures/gcoco.sr` (HRES 001-111; HRES 000 fell outside the 3 s capture
 
 | $FF99 HRES | /HS fall after E fall | HBORD /IRQ fall after E fall | /FS fall after /HS fall | HBORDs counted (2630 = none lost) |
 |---|---|---|---|---|
-| 000 | not captured | not captured | not captured | 0A46 |
+| 000 | (GTIMING) | +176 ns (GTIMING captures `gtrig-179mhz.sr`, 1100 HBORDs) | not captured | 0A46 |
 | 001, 010, 011 | +165 ns | +176 ns | 9.54-9.58 us | 0A46 |
 | 100, 110, 111 | +25 ns | +36 ns | 9.67-9.71 us | 0A41 |
 | 101 | +25 ns | +36 ns | 9.67-9.71 us | 0A42 |
@@ -153,7 +153,8 @@ capture `captures/gcoco.sr` (HRES 001-111; HRES 000 fell outside the 3 s capture
 - Unchanged in every setting: 263 lines, /HS low 5.04 us, /FS low 4 lines, HBORD 11.2 us before /HS, VBORD 28.0 lines
   before /FS.
 - Every setting whose HBORD /IRQ falls 36 ns after E lost about 5 HBORDs in 2630 while polling $FF92; the +176 ns
-  settings lost none. HRES 000's phase is not measured; its count (0A46) matches the +176 ns group.
+  settings lost none. HRES 000 (BASIC's mode) is in the +176 ns group: GTIMING's captures, which run in that mode,
+  put its HBORD /IRQ fall 176 ns after an E fall at 1.79 MHz and 735 ns after one at 0.89 MHz (as HRES 0xx in GCOCOS).
 - Native modes not covered by this table: GWIDE's native graphics HRES 110 / 111 (settings 4-5) put the HBORD /IRQ fall 104 ns
   before an E fall, and lost none.
 
