@@ -235,7 +235,10 @@ flag is set before the read's E fall):
 **So a flag is lost if it is set within a window that opens between 104 ns before the read's E fall and 36 ns
 after it, and closes between 36 and 74 ns after that E fall.** The times are /IRQ pin edges against the E pin, each
 the mean of many edges taken with 41.7 ns samples (the analyser is not locked to the CoCo's clock, so the means are
-finer than one sample; the 36 and 74 ns points are about one sample apart). Not measured: the window's opening edge
+finer than one sample; the 36 and 74 ns points are about one sample apart). **The clear itself, seen directly:** when a read clears the last pending flag, /IRQ rises. In every capture (over
+100 000 reads, `analysis/irq_release.py`) /IRQ rises 56-60 ns after the read's E fall, at both speeds, which sits
+inside the 36-74 ns bound from the table. A rising edge depends on how fast /IRQ is pulled up, so the internal clear
+may come somewhat earlier than its pin edge; not measured. Not measured either: the window's opening edge
 more closely (no source lands between 104 ns before and 36 ns after), and the /FIRQ pin itself.
 
 ## Scroll and screen-start registers mid-frame (photographed 2026-12-12, 1.79 MHz)

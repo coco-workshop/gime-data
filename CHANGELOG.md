@@ -5,7 +5,7 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 ## Unreleased
 
 - GRACEX: FIRQ ($FF93), VBORD and the timer stepped-read results, their phases against E, and the read-loss window
-  narrowed to closing between 36 and 74 ns after the read's E fall.
+  narrowed to closing between 36 and 74 ns after the read's E fall; /IRQ release after a read (56-60 ns).
 
 - GIME87 at 0.89 MHz (GCOCOS, GWIDES): mode phases and counts; where the $FF92 read-loss window lies.
 
