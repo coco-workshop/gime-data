@@ -47,6 +47,7 @@ the programs:
 | GRACEX | GRACE's stepped read for FIRQ ($FF93), VBORD and the timer at both speeds, with an analyser calibration pass | on-screen counts + analyser |
 | GKEY | Keyboard interrupt flag ($FF92 bit 1): latched edge or level? | on-screen counts while a key is held |
 | GTIMW | Timer response to $FF94 / $FF95 writes, 16-bit stores and zero | on-screen times |
+| GLPR | $FF98 LPR 111 in native graphics: does the row address advance? | video/photo of the screen |
 | GZIO | Whether ROM, PIA and cartridge cycles are stretched in turbo (GIME-Z) | on-screen counts |
 
 The header comment of each `.asm` file explains its method and its on-screen layout.

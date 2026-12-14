@@ -4,6 +4,8 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- GLPR: LPR 111 in native graphics repeats picture row 0 over the whole picture.
+
 - GKEY (keyboard interrupt flag is edge-latched) and GTIMW (timer response to writes, 16-bit stores and zero).
 
 - Data bus during a $FF92 read (the flag reaches the bus mid-read); /FIRQ fall and release against E.
