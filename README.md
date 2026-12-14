@@ -61,7 +61,7 @@ The values below are all **measured**. The details, the conditions and the excep
 | Horizontal phase | /HS, HBORD and the picture move against the CPU clock by 2-dot steps with the video mode. /FS and VBORD do not. |
 | $FF9F horizontal offset | Taken once per line, between 18 and 10 dots before the line's first picture dot |
 | $FF9D/$FF9E screen start, $FF9C fine scroll | Taken once per frame |
-| 50 Hz bit | 314 lines a frame; picture from line 71 to 262 after /FS (192 lines; 200: 66-267; 225: 53-279); VBORD 52 / 47 / 36 lines before /FS. Also works in CoCo mode. |
+| 50 Hz bit | 314 lines a frame; picture starts at line 70-71 and ends at 262 after /FS (192 lines; 200: 66-67 to 267; 225: 53-54 to 278; the picture starts partway through a line); VBORD 52 / 47 / 36 lines before /FS. Also works in CoCo mode. |
 | Lost interrupts | A $FF92 or $FF93 read clears a flag set in a short window around its end without returning it, and /IRQ never falls for it. The window opens between 104 ns before the read's E fall and 36 ns after it, and closes between 36 and 74 ns after. HBORD lands in it in some modes (for example any CoCo-mode HRES 100-111 at 1.79 MHz); VBORD and the timer did not in any setting tried. |
 
 The 1986 GIME is not measured here; where emulators model it, [gime87/README.md](gime87/README.md) compares them.

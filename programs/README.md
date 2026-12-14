@@ -49,7 +49,7 @@ the programs:
 | GKEY | Keyboard interrupt flag ($FF92 bit 1): latched edge or level? | on-screen counts while a key is held |
 | GTIMW | Timer response to $FF94 / $FF95 writes, 16-bit stores and zero | on-screen times |
 | GLPR | $FF98 LPR 111 in native graphics: does the row address advance? | video/photo of the screen |
-| GVPOS | Where the picture sits between /FS falls at 60 and 50 Hz (VBORD level tested every line) | on-screen counts |
+| GVPOS | Where the picture sits between /FS falls at 60 and 50 Hz (VBORD level sampled every line at two fixed points after HBORD) | on-screen counts |
 | GZIO | Whether ROM, PIA and cartridge cycles are stretched in turbo (GIME-Z) | on-screen counts |
 
 The header comment of each `.asm` file explains its method and its on-screen layout.

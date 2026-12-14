@@ -4,7 +4,8 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
-- GVPOS: picture position between /FS falls at 60 and 50 Hz.
+- GVPOS: picture position between /FS falls at 60 and 50 Hz; sampled at a fixed point in the line (SYNC on HBORD),
+  at two points, so the counts no longer move by one line between runs.
 
 - GLPR: LPR 111 in native graphics repeats picture row 0 over the whole picture.
 
