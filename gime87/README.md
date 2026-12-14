@@ -306,8 +306,8 @@ right after HBORD, close to where the border level changes).
 
 - At 50 Hz the frame is 314 lines (as GWIDE); the picture ends 52 / 47 / 35 lines before the next /FS fall, which agrees
   with GWIDE's VBORD-before-/FS (52 / 47 / 36 lines).
-- Of the 51 extra lines at 50 Hz (314 vs 263), 28 go above the picture (LPF 0: start at line 71 instead of 43) and 23
-  below it. The 50 Hz bit sets the same position in CoCo mode.
+- Of the 51 extra lines at 50 Hz (314 vs 263), 28 go above the picture (LPF 0: start at line 71 instead of 43) and
+  23-24 below it (LPF 0: 52 lines after the picture instead of 28; the counts are exact to one line). The 50 Hz bit sets the same position in CoCo mode.
 - Lines are counted from the first HBORD after the /FS fall; the counts are exact to the line within the one-line
   differences between rounds shown above.
 
