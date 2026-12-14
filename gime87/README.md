@@ -301,7 +301,7 @@ first where known (the test samples right after HBORD, close to where the border
 | 60 Hz, LPF 3 (225) | 27 / 26 | 251 | 224 / 225 | 263 |
 | **50 Hz, LPF 0** | **71** | **262** | 191 | **314** |
 | **50 Hz, LPF 1** | **66** | **267** | 201 | **314** |
-| **50 Hz, LPF 3** | **53** | **279 / 278** | 226 / 225 | **314** |
+| **50 Hz, LPF 3** | **53** | **278 / 279** | 225 / 226 | **314** |
 | 50 Hz, CoCo mode (VDG text) | 71 | 262 | 191 | 314 |
 
 - At 50 Hz the frame is 314 lines (as GWIDE); the picture ends 52 / 47 / 35 lines before the next /FS fall, which agrees
