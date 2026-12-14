@@ -62,7 +62,7 @@ The values below are all **measured**. The details, the conditions and the excep
 | $FF9F horizontal offset | Taken once per line, between 18 and 10 dots before the line's first picture dot |
 | $FF9D/$FF9E screen start, $FF9C fine scroll | Taken once per frame |
 | 50 Hz bit | 314 lines a frame; VBORD 52 / 47 / 36 lines before /FS for 192 / 200 / 225 lines. Also works in CoCo mode. |
-| Lost HBORDs | A $FF92 read that lands on the moment HBORD is set clears the flag without returning it, and /IRQ never falls for it. This can only happen in modes whose HBORD falls just after an E fall (for example any CoCo-mode HRES 100-111). |
+| Lost interrupts | A $FF92 or $FF93 read clears a flag set in a short window around its end without returning it, and /IRQ never falls for it. The window opens between 104 ns before the read's E fall and 36 ns after it, and closes between 36 and 74 ns after. HBORD lands in it in some modes (for example any CoCo-mode HRES 100-111 at 1.79 MHz); VBORD and the timer did not in any setting tried. |
 
 The 1986 GIME is not measured here; where emulators model it, [gime87/README.md](gime87/README.md) compares them.
 
@@ -78,6 +78,7 @@ The 1986 GIME is not measured here; where emulators model it, [gime87/README.md]
    - `python3 analysis/phase.py captures/gphase-1.sr`: horizontal phase per video mode (GPHASE, GRASTER, GRASTER2);
    - `python3 analysis/gwide_analyse.py captures/gwide.sr`: per-setting frame, HBORD, VBORD and E phase (GWIDE,
      GCOCO).
+   - `python3 analysis/gracex_analyse.py captures/gracex.sr`: VBORD and timer interrupt phases against E (GRACEX).
 
    The scripts need numpy. Run them on the files in `captures/` to check the published numbers, or on your own
    captures to compare another machine.
@@ -96,6 +97,7 @@ The 1986 GIME is not measured here; where emulators model it, [gime87/README.md]
 | `gwide.sr` | GWIDE | Settings 2-17: native widths, CoCo mode, 50 Hz |
 | `gcoco.sr` | GCOCO | CoCo mode with $FF99 HRES 001-111 |
 | `gwides.sr`, `gcocos.sr` | GWIDES, GCOCOS | GWIDE and GCOCO at 0.89 MHz (settings 2-17 / 2-8) |
+| `gracex.sr` | GRACEX | Calibration: where VBORD and timer interrupts land against E |
 
 ## Adding to it
 
