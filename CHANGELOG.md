@@ -4,6 +4,9 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- A second GIME87: GTIMING, GRACEB, GVPOS, GCOCO and GRACEX give the same results as the first chip, within the
+  analyser's sample step; its GCOCO and GRACEX captures added.
+
 - GVPOS: picture position between /FS falls at 60 and 50 Hz; sampled at a fixed point in the line (SYNC on HBORD),
   at two points, so the counts no longer move by one line between runs.
 

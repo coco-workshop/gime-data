@@ -64,6 +64,7 @@ The values below are all **measured**. The details, the conditions and the excep
 | 50 Hz bit | 314 lines a frame; picture starts at line 70-71 and ends at 262 after /FS (192 lines; 200: 66-67 to 267; 225: 53-54 to 278; the picture starts partway through a line); VBORD 52 / 47 / 36 lines before /FS. Also works in CoCo mode. |
 | Lost interrupts | A $FF92 or $FF93 read clears a flag set in a short window around its end without returning it, and /IRQ never falls for it. The window opens between 104 ns before the read's E fall and 36 ns after it, and closes between 36 and 74 ns after. HBORD lands in it in some modes (for example any CoCo-mode HRES 100-111 at 1.79 MHz); VBORD and the timer did not in any setting tried. |
 
+Two GIME87s measured (2026-12-15): the same results within the analyser's 41.7 ns sample step ([gime87/README.md](gime87/README.md#a-second-gime87-measured-2026-12-15)).
 The 1986 GIME is not measured here; where emulators model it, [gime87/README.md](gime87/README.md) compares them.
 
 ## Reproducing a measurement
@@ -99,6 +100,7 @@ The 1986 GIME is not measured here; where emulators model it, [gime87/README.md]
 | `gwides.sr`, `gcocos.sr` | GWIDES, GCOCOS | GWIDE and GCOCO at 0.89 MHz (settings 2-17 / 2-8) |
 | `gracex.sr` | GRACEX | Calibration: where VBORD and timer interrupts land against E |
 | `gwide_db4.sr`, `gracex_firq.sr` | GWIDE, GRACEX | Channels D4 / D5 on data bit 4 and /FIRQ instead of /HS and /FS |
+| `coco3-2-gcoco.sr`, `coco3-2-gracex.sr` | GCOCO, GRACEX | The same on a second GIME87 (HRES 000-111; calibration) |
 
 ## Adding to it
 
