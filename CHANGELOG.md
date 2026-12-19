@@ -4,6 +4,7 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- GIME-Z page: the measurements were taken with GIME-Z firmware 1.0.1.
 - GPALGAP7 photos, retaken 2026-12-19 and named by step: steps 1-4 and a close-up of step 1's left edge.
 - Photos retaken 2026-12-19 with the room dark, to remove reflections and moiré: GUNDEF steps 1-8, GUNDEF2 step 3,
   GNARROW steps 1-5, GNARROW2 steps 1-8, GNARROW3 steps 1-2, GPALGAP2 step 6 (first GIME87); GCOCO (now round 06)

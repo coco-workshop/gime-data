@@ -6,6 +6,9 @@ says where it came from (**measured** with date, **files**, or **to measure**).
 
 ## Source data
 
+All GIME-Z measurements on this page were taken with GIME-Z firmware version 1.0.1 (owner, 2026-12-19). A later firmware
+may change them.
+
 Scope captures by Daniel Spears, 2026-11-27, Athena (CoCo 3 replica) with a GIME-Z and a 2 MB SRAM board, Siglent
 SDS1104X-E, 2 ns per sample, 1.4 us per shot, BASIC prompt idle, triggered on writes. Channels: /RAS, /CAS, /WE0,
 Z0, D0, bank lines; no E or Q. (The scope files are kept with that memory board's project, not in this repository.)
