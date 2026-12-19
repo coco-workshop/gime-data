@@ -4,6 +4,9 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- GIME87 undefined mode values (GUNDEF, GUNDEF2), narrow graphics rows (GNARROW to GNARROW3) and palette-access
+  marks (GPALGAP to GPALGAP7): results, programs and photos.
+
 - Photos of the test screens (33), cropped to the screen: GTIMING, GWIDE, GRACE, GCOCO, GCOCOS, GWIDES, GRACEX (all
   nine settings), GKEY, GTIMW and GVPOS on the first GIME87; GTIMING, GRACEB, GCOCO, GVPOS and GRACEX on the second;
   GZIO on the GIME-Z and a GIME87. Linked from the sections they support.

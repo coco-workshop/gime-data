@@ -15,6 +15,9 @@ This writes one `.BIN` per program (Disk BASIC `LOADM` format) next to the sourc
 image holding all of them. `build.py` contains a small 6809 assembler for the subset these programs use, so it needs
 only Python 3. lwasm produces the same bytes: `lwasm --format=decb -o GTIMING.BIN gtiming.asm`.
 
+GUNDEF, GUNDEF2, GNARROW to GNARROW3 and GPALGAP to GPALGAP7 use instructions this small assembler lacks: build
+them with lwasm, for example `lwasm --format=decb -o GNARROW.BIN gnarrow.asm`.
+
 Run a program with `LOADM"GTIMING":EXEC`, using its own name. Every program sets its own CPU speed.
 
 Two generators write some of the sources. The `.asm` files are the source of record; rerun a generator only to change
@@ -51,8 +54,21 @@ the programs:
 | GLPR | $FF98 LPR 111 in native graphics: does the row address advance? | video/photo of the screen |
 | GVPOS | Where the picture sits between /FS falls at 60 and 50 Hz (VBORD level sampled every line at two fixed points after HBORD) | on-screen counts |
 | GZIO | Whether ROM, PIA and cartridge cycles are stretched in turbo (GIME-Z) | on-screen counts |
+| GUNDEF, GUNDEF2 | Undefined mode values: $FF98 bit 6, $FF99 bit 7, CRES = 11 | photo |
+| GNARROW, GNARROW2, GNARROW3 | How narrow graphics rows are drawn: HRES 000 and 001, and rows of 20, 40 and 160 bytes | photo |
+| GPALGAP to GPALGAP7 | What a palette register access does to the picture: colour, width and position of the mark | photo |
 
 The header comment of each `.asm` file explains its method and its on-screen layout.
+
+## Photographing the screen
+
+For a reference photo that is clean enough to keep:
+- Shoot head-on: phone square to the screen and level with its centre, not from above or to one side.
+- Step back and zoom about 2x instead of standing close: it cuts the moire from the monitor's pixel grid.
+- Turn the room lights down, so there are no reflections on the screen.
+- Fill most of the frame with the screen (picture and border); keep the room out of it.
+- One photo per step, with the whole border in view (the border colour names the step); close-ups in addition, not
+  instead.
 
 ## Logic analyser connections
 

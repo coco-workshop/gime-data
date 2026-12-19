@@ -388,6 +388,83 @@ screen A at physical $74000 holds A-Z, screen B at $76000 holds 0-9. Photos thro
   between 18 and 10 dots before the line's first picture dot.** Graphics modes not tested (assumed to follow the
   text mode of the same picture width).
 
+## Undefined mode values and narrow graphics rows (measured 2026-12-17)
+
+Stock CoCo 3, first GIME87, 1.79 MHz. Native graphics from physical $60000. Each program draws a test picture, and a
+key press moves to the next step; the border colour names the step. One photo per step.
+
+### $FF98 bit 6, $FF99 bit 7 and CRES = 11 (GUNDEF, GUNDEF2)
+
+GUNDEF: every 256-byte page of picture memory starts with a 4-byte coloured mark, the rest black.
+
+| Step | Border | $FF98 | $FF99 | GIME87 |
+|---|---|---|---|---|
+| 1 | red | $80 | $16 | 16 colours, 80 bytes a row: the reference |
+| 2 | green | $80 | $17 | CRES = 11: picture area all black, no marks; border normal |
+| 3 | blue | $80 | $15 | 4 colours: as expected |
+| 4 | yellow | $80 | $14 | 2 colours: as expected |
+| 5 | cyan | $C0 | $16 | the same as step 1: $FF98 bit 6 changes nothing |
+| 6 | magenta | $80 | $02 | 16 colours, 16 bytes a row (HRES 000): each one-colour mark drawn as 4 short dashes (see GNARROW) |
+| 7 | white | $C0 | $02 | the same as step 6: $FF98 bit 6 changes nothing |
+| 8 | orange | $80 | $96 | the same as step 1: $FF99 bit 7 changes nothing |
+
+GUNDEF2 (palette 0 orange, $FF98 $80): step 1 ($FF99 $16, red border) orange with the marks; step 2 ($17, green) orange
+all over, no marks; step 3 ($17, blue border, palette 0 black and 1-15 white) black all over. **So CRES = 11 in native
+graphics shows palette 0 over the whole picture area, whatever the data.** Not measured: what the GIME87 fetches from
+memory in CRES = 11, and CRES = 11 in text modes.
+
+Photos: GUNDEF steps [1](photos/gundef-step1.jpg), [2](photos/gundef-step2.jpg), [3](photos/gundef-step3.jpg), [4](photos/gundef-step4.jpg), [5](photos/gundef-step5.jpg), [6](photos/gundef-step6.jpg), [7](photos/gundef-step7.jpg), [8](photos/gundef-step8.jpg); GUNDEF2 steps [1](photos/gundef2-step1.jpg), [2](photos/gundef2-step2.jpg), [3](photos/gundef2-step3.jpg).
+Programs: [`gundef.asm`](../programs/gundef.asm), [`gundef2.asm`](../programs/gundef2.asm).
+
+### Narrow rows: HRES 000, 001 and the widths that are not powers of two (GNARROW, GNARROW2, GNARROW3)
+
+Picture: lit bytes white, the rest black; $FF98 $83 (8 lines a row, 24 bands). Bands 0-15: band r has only byte r lit,
+so a correct row length gives a staircase of 16 steps touching corner to corner. Band 16: byte 0 = $F0; band 17: byte
+0 = $0F; band 18: every byte lit; band 19: bytes lit and black in turn.
+
+| Program, step | Border | Mode | GIME87 |
+|---|---|---|---|
+| GNARROW 1 | red | HRES 000, 16 colours (16 bytes) | 16 steps, but each byte lit only in the left half of its space and the right half dark: the steps don't touch and band 18 is 16 dashes. Band 16 lights the first quarter of byte 0's space, band 17 the second |
+| GNARROW 2, 3 | green, blue | HRES 000, 4 and 2 colours | as expected |
+| GNARROW 4 | yellow | HRES 001, 16 colours (20 bytes) | 20 bytes shown a row, each in the left half of its space, but **each row starts 16 bytes after the previous one**, not 20 |
+| GNARROW 5 | cyan | HRES 010, 16 colours | as expected |
+| GNARROW2 1, 2 | red, green | HRES 001, 4 and 2 colours | 20 bytes shown a row, each row starting 16 bytes after the previous one; here each byte fills its whole space |
+| GNARROW2 3-7 | blue, yellow, cyan, magenta, white | HRES 011 in 16, 4, 2 colours; HRES 111 in 16, 4 colours | as expected |
+| GNARROW2 8 | orange | HRES 111, 2 colours (1280 dots) | 8 steps (bands 0, 2 ... 14), each about two bytes wide; band 16 ($F0) shows, band 17 ($0F) doesn't; bands 18 and 19 both solid |
+
+GNARROW3 repeats GNARROW steps 1 and 4 with palette 0 orange: the dark half of each byte's space is orange (step 1 red
+border, HRES 000; step 2 green border, HRES 001). **So in 16 colours, HRES 000 and 001 draw each byte's two pixels at
+the width they have in HRES 010/011, followed by two pixels of palette 0; and HRES 001 advances 16 bytes a row in
+every colour depth while showing 20.**
+
+Photos: GNARROW steps [1](photos/gnarrow-step1.jpg), [2](photos/gnarrow-step2.jpg), [3](photos/gnarrow-step3.jpg), [4](photos/gnarrow-step4.jpg), [5](photos/gnarrow-step5.jpg); GNARROW2 steps [1](photos/gnarrow2-step1.jpg), [2](photos/gnarrow2-step2.jpg), [3](photos/gnarrow2-step3.jpg), [4](photos/gnarrow2-step4.jpg), [5](photos/gnarrow2-step5.jpg), [6](photos/gnarrow2-step6.jpg), [7](photos/gnarrow2-step7.jpg), [8](photos/gnarrow2-step8.jpg); GNARROW3 steps [1](photos/gnarrow3-step1.jpg), [2](photos/gnarrow3-step2.jpg).
+Programs: [`gnarrow.asm`](../programs/gnarrow.asm), [`gnarrow2.asm`](../programs/gnarrow2.asm), [`gnarrow3.asm`](../programs/gnarrow3.asm).
+
+## Palette register accesses show on the picture (measured 2026-12-18)
+
+Stock CoCo 3, first GIME87. **While the CPU reads or writes a palette register ($FFB0-$FFBF), the picture shows that
+palette entry's colour for about three quarters of a CPU cycle; on a write, the old colour first, then the new.** The
+programs access a palette entry once a line at a time that moves one CPU cycle every few lines, so the marks form a
+staircase.
+
+| Program | What it does | GIME87 |
+|---|---|---|
+| GPALGAP | white picture (colour 1), palette 0 blue; CLR of palette 15 (black, unused) once a line; five modes, borders red, green, blue, yellow, cyan ($FF99 $1E, $1D, $14, $1A, $08) | black marks along two staircases in every mode; each mark a pair of dots side by side |
+| GPALGAP2 | the same picture, palette 15 accessed one way only: STA, LDA, CLR in 256-pixel 2-colour (borders red, green, blue) and 320-pixel 16-colour (yellow, cyan, magenta) | one staircase of black marks; STA and LDA one mark a line, CLR two side by side: **every read and every write marks the picture** |
+| GPALGAP3 | palette 0 itself (the colour every pixel uses): step 1 (red) set blue in the border and written white; step 2 (green) set white and read | step 1 a clean blue/white staircase; step 2 plain white: nothing visible |
+| GPALGAP4 | step 1 (blue) read palette 15 holding green; 2 (magenta) write it with green; 3 (grey) write it yellow while it holds red; 4 (orange) read palette 8 holding cyan | green marks, green, red then yellow, cyan: **the mark is the accessed entry's colour; a write shows the old value, then the new** |
+| GPALGAP5 | ruler: 256-pixel 2-colour stripes ($AA, one stripe pair = 4 dots); step 1 (red) 1.79 MHz write, 2 (blue) 1.79 MHz read, 3 (magenta) 0.89 MHz write, 4 (grey) 0.89 MHz read | read: 6.1-6.6 dots at 1.79 MHz, 11-12 at 0.89 MHz; 0.89 MHz write: old colour 5.8-6.7 dots, whole mark 12-13; 1.79 MHz write: about 6 dots, the change about 2.4 dots in |
+| GPALGAP6 | 0.89 MHz, SYNC on every HBORD; palette 1 set white in the border, written yellow p cycles later | colour change at 94.1, 126.1 and 141.7 dots from the picture's left edge for p = 0, 2, 3 |
+| GPALGAP7 | 0.89 MHz; the mark placed across the picture's left edge, and in native 32-column text and CoCo (VDG) text | no mark over the border; a mark across the edge is cut at the edge; the same width (about 12 dots) in graphics, native text and CoCo text |
+
+Widths in GPALGAP5 and GPALGAP7 were measured by a script from colour runs across each mark in the photos, with one
+staircase step (one CPU cycle: 8 dots at 1.79 MHz, 16 at 0.89 MHz) as the ruler. Not measured: where the mark starts
+against E. GPALGAP7's photos are not included (which photo is which step could not be traced with certainty).
+
+Photos: GPALGAP steps [1](photos/gpalgap-step1.jpg), [2](photos/gpalgap-step2.jpg), [3](photos/gpalgap-step3.jpg), [4](photos/gpalgap-step4.jpg), [5](photos/gpalgap-step5.jpg); GPALGAP2 steps [1](photos/gpalgap2-step1.jpg), [2](photos/gpalgap2-step2.jpg), [3](photos/gpalgap2-step3.jpg), [4](photos/gpalgap2-step4.jpg), [5](photos/gpalgap2-step5.jpg), [6](photos/gpalgap2-step6.jpg); GPALGAP3 steps [1](photos/gpalgap3-step1.jpg), [2](photos/gpalgap3-step2.jpg);
+GPALGAP4 steps [1](photos/gpalgap4-step1.jpg), [2](photos/gpalgap4-step2.jpg), [3](photos/gpalgap4-step3.jpg), [4](photos/gpalgap4-step4.jpg); GPALGAP5 steps [1](photos/gpalgap5-step1.jpg), [2](photos/gpalgap5-step2.jpg), [3](photos/gpalgap5-step3.jpg), [4](photos/gpalgap5-step4.jpg); [GPALGAP6](photos/gpalgap6.jpg) (close-up).
+Programs: [`gpalgap.asm`](../programs/gpalgap.asm) to [`gpalgap7.asm`](../programs/gpalgap7.asm).
+
 ## Emulators compared (files / their own runs)
 
 | | Lines | Timer reload | Loses interrupts | Source |
