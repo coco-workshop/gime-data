@@ -4,6 +4,9 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- Photos of GRASTER, GRASTER2 and GSCR1 to GSCR6D, retaken 2026-12-19 on the first GIME87; GRASTER2's line where
+  the mode changes shows a white tick past the picture's right edge (seen, not measured).
+
 - GIME87 undefined mode values (GUNDEF, GUNDEF2), narrow graphics rows (GNARROW to GNARROW3) and palette-access
   marks (GPALGAP to GPALGAP7): results, programs and photos.
 

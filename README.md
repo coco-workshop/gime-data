@@ -43,8 +43,9 @@ of a capture, the text says so.
   oscilloscope (2 ns per sample) for the GIME-Z memory cycles; an RGB2HDMI for the photographed tests. Selected photos of the
   test screens are in `gime87/photos/` and `gimez/photos/`, cropped to the screen and squared up, one per test or
   setting, linked from the section they support. They are phone photos of a monitor, so they show moire; the
-  figures in the text are what was read from them. The scroll-test (GSCR) photos are not included: which photo is
-  which test could not be traced with certainty.
+  figures in the text are what was read from them. GRASTER, GRASTER2 and the scroll tests (GSCR) were
+  photographed again on 2026-12-19, each photo named at the time, because the first photos could not be matched to
+  their tests with certainty.
 
 ## Quick reference: GIME87, 60 Hz
 
