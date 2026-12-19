@@ -476,6 +476,30 @@ Photos: GPALGAP steps [1](photos/gpalgap-step1.jpg), [2](photos/gpalgap-step2.jp
 GPALGAP4 steps [1](photos/gpalgap4-step1.jpg), [2](photos/gpalgap4-step2.jpg), [3](photos/gpalgap4-step3.jpg), [4](photos/gpalgap4-step4.jpg); GPALGAP5 steps [1](photos/gpalgap5-step1.jpg), [2](photos/gpalgap5-step2.jpg), [3](photos/gpalgap5-step3.jpg), [4](photos/gpalgap5-step4.jpg); [GPALGAP6](photos/gpalgap6.jpg) (close-up).
 Programs: [`gpalgap.asm`](../programs/gpalgap.asm) to [`gpalgap7.asm`](../programs/gpalgap7.asm).
 
+## MMU register readback (measured 2026-12-19, GMMU)
+
+Program [`gmmu.asm`](../programs/gmmu.asm): writes eight values to $FFA8 (task 1, not the running task) and reads each
+back two ways that leave different bytes on the data bus just before the read: `LDA $FFA8` (the byte before is $A8,
+bits 7-6 = 10) and `LDA ,X` (the cycle before is the CPU's dead cycle). Interrupts off, 1.79 MHz; photos of the screen.
+
+| Written | First CoCo 3: GIME87, Boomerang 2 MB board in 512K mode | Second CoCo 3: GIME87, Triad 2 MB board |
+|---|---|---|
+| $00, $3F, $15 | as written | as written |
+| $40, $80, $C0 | $00 | as written |
+| $FF | $3F | $FF |
+| $EA | $2A | $EA |
+
+Both read methods gave the same value on both machines, on every pass.
+
+- **Bits 5-0 are stored and read back on both machines.**
+- **Bits 7-6 do not float on either machine.** Floating bits would read back as 10 after `LDA $FFA8`; the first machine
+  reads 00 every time, the second the value written.
+- First machine: bits 7-6 read as 0. A Boomerang in 512K mode does not use them, so this is taken to be the GIME87's own
+  readback; that the board stays off the data bus during these reads is not separately confirmed.
+- Second machine: bits 7-6 read back as written. A 2 MB board such as the Triad uses them as its extra page bits; this
+  result is the machine with that board, not the GIME87 alone.
+- XRoar 1.13.1 (GIME 1987) returns bits 7-6 as 0, as the first machine does.
+
 ## Emulators compared (files / their own runs)
 
 | | Lines | Timer reload | Loses interrupts | Source |

@@ -15,7 +15,7 @@ This writes one `.BIN` per program (Disk BASIC `LOADM` format) next to the sourc
 image holding all of them. `build.py` contains a small 6809 assembler for the subset these programs use, so it needs
 only Python 3. lwasm produces the same bytes: `lwasm --format=decb -o GTIMING.BIN gtiming.asm`.
 
-GUNDEF, GUNDEF2, GNARROW to GNARROW3 and GPALGAP to GPALGAP7 use instructions this small assembler lacks: build
+GUNDEF, GUNDEF2, GNARROW to GNARROW3, GPALGAP to GPALGAP7 and GMMU use instructions this small assembler lacks: build
 them with lwasm, for example `lwasm --format=decb -o GNARROW.BIN gnarrow.asm`.
 
 Run a program with `LOADM"GTIMING":EXEC`, using its own name. Every program sets its own CPU speed.
@@ -57,6 +57,7 @@ the programs:
 | GUNDEF, GUNDEF2 | Undefined mode values: $FF98 bit 6, $FF99 bit 7, CRES = 11 | photo |
 | GNARROW, GNARROW2, GNARROW3 | How narrow graphics rows are drawn: HRES 000 and 001, and rows of 20, 40 and 160 bytes | photo |
 | GPALGAP to GPALGAP7 | What a palette register access does to the picture: colour, width and position of the mark | photo |
+| GMMU | Which bits of the MMU page registers ($FFA0-$FFAF) read back | photo |
 
 The header comment of each `.asm` file explains its method and its on-screen layout.
 

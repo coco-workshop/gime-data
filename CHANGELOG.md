@@ -4,6 +4,7 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- GIME87: MMU register readback (GMMU), measured on both stock CoCo 3s; program `programs/gmmu.asm`.
 - GIME-Z page: the measurements were taken with GIME-Z firmware 1.0.1.
 - GPALGAP7 photos, retaken 2026-12-19 and named by step: steps 1-4 and a close-up of step 1's left edge.
 - Photos retaken 2026-12-19 with the room dark, to remove reflections and moiré: GUNDEF steps 1-8, GUNDEF2 step 3,
