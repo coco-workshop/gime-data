@@ -4,6 +4,10 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- Photos of the test screens (33), cropped to the screen: GTIMING, GWIDE, GRACE, GCOCO, GCOCOS, GWIDES, GRACEX (all
+  nine settings), GKEY, GTIMW and GVPOS on the first GIME87; GTIMING, GRACEB, GCOCO, GVPOS and GRACEX on the second;
+  GZIO on the GIME-Z and a GIME87. Linked from the sections they support.
+
 - A second GIME87: GTIMING, GRACEB, GVPOS, GCOCO and GRACEX give the same results as the first chip, within the
   analyser's sample step; its GCOCO and GRACEX captures added.
 

@@ -47,6 +47,8 @@ parts keep up at that speed is up to the software. Not measured: whether a stock
 time, not data). The same program on a stock CoCo 3 (GIME87) gave $05EE everywhere: a GIME87 has no turbo and treats
 the $5A write as a plain 1.79 MHz select.
 
+Photos of the screen: [GZIO on the GIME-Z](photos/gzio-gimez.jpg), [GZIO on a stock CoCo 3 (GIME87)](photos/gzio-gime87.jpg).
+
 ## Fallback measurement (only if needed)
 
 If anything casts doubt on the fixed-length turbo cycle (a turbo program behaving differently on a GIME replacement and the GIME-Z,

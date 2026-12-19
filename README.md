@@ -40,8 +40,11 @@ of a capture, the text says so.
   The CPU only runs the test program.
 - **GIME-Z measurements:** an Athena (CoCo 3 replica board) with a GIME-Z and a 2 MB SRAM board.
 - **Instruments:** HiLetgo 8-channel 24 MHz logic analyser with sigrok-cli (41.7 ns per sample); Siglent SDS1104X-E
-  oscilloscope (2 ns per sample) for the GIME-Z memory cycles; an RGB2HDMI for the photographed tests. The photos
-  themselves are not kept here; only what they show is recorded.
+  oscilloscope (2 ns per sample) for the GIME-Z memory cycles; an RGB2HDMI for the photographed tests. Selected photos of the
+  test screens are in `gime87/photos/` and `gimez/photos/`, cropped to the screen and squared up, one per test or
+  setting, linked from the section they support. They are phone photos of a monitor, so they show moire; the
+  figures in the text are what was read from them. The scroll-test (GSCR) photos are not included: which photo is
+  which test could not be traced with certainty.
 
 ## Quick reference: GIME87, 60 Hz
 

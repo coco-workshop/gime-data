@@ -5,7 +5,7 @@ Copyright (c) 2026 Daniel Spears. This repository is share-alike.
 | What | License |
 |---|---|
 | Software: the 6809 test programs and generators in `programs/` (`.asm`, `.py`) and the analysis scripts in `analysis/` | GPL-3.0-or-later ([LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt)) |
-| Documentation and data: every `.md` file, and the logic-analyser captures in `captures/` (`.sr`) | CC BY-SA 4.0 ([LICENSES/CC-BY-SA-4.0.txt](LICENSES/CC-BY-SA-4.0.txt)) |
+| Documentation and data: every `.md` file, the logic-analyser captures in `captures/` (`.sr`) and the screen photos in `gime87/photos/` and `gimez/photos/` (`.jpg`) | CC BY-SA 4.0 ([LICENSES/CC-BY-SA-4.0.txt](LICENSES/CC-BY-SA-4.0.txt)) |
 
 Each source file states its copyright and license in its header.
 
