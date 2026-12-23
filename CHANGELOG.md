@@ -4,6 +4,8 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- Line length: the dot clock named beside the 912 dots corrected to 14.318 MHz (was 28.636 MHz). The measured times are
+  unchanged.
 - GIME87: MMU register readback (GMMU), measured on both stock CoCo 3s; program `programs/gmmu.asm`.
 - GIME-Z page: the measurements were taken with GIME-Z firmware 1.0.1.
 - GPALGAP7 photos, retaken 2026-12-19 and named by step: steps 1-4 and a close-up of step 1's left edge.

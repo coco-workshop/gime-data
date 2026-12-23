@@ -25,7 +25,7 @@ Each value says where it came from:
 
 | Item | GIME87 | Notes |
 |---|---|---|
-| Line (/HS period) | **63.71 us** | 912 dots of 28.636 MHz = 63.69 us |
+| Line (/HS period) | **63.71 us** | 912 dots of 14.318 MHz = 63.70 us |
 | /HS low | **5.04 us** | |
 | Frame (/FS period) | **16 753.3 us = 263 lines** | also from the on-screen count: 60 frames = 15 780 HBORDs |
 | /FS low | **254.8 us = 4 lines** | |

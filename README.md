@@ -54,7 +54,7 @@ The values below are all **measured**. The details, the conditions and the excep
 
 | Item | Value |
 |---|---|
-| Line | 63.71 us (912 dots of 28.636 MHz) |
+| Line | 63.71 us (912 dots of 14.318 MHz) |
 | Frame | 263 lines in every mode and line count (LPF), at 60 Hz |
 | /HS low | 5.04 us (72 dots) |
 | /FS low | 4 lines |
