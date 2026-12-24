@@ -500,6 +500,38 @@ Both read methods gave the same value on both machines, on every pass.
   result is the machine with that board, not the GIME87 alone.
 - XRoar 1.13.1 (GIME 1987) returns bits 7-6 as 0, as the first machine does.
 
+## Text blink follows the timer (measured 2026-12-23, GBLINK)
+
+Native text with attributes: a character with attribute bit 7 set blinks. Program
+[`gblink.asm`](../programs/gblink.asm), 0.89 MHz, on the first CoCo 3 (GIME87), 40-column text; repeated at 1.79 MHz
+(`POKE &H3008,&HD9` between LOADM and EXEC). Its top line has the blink attribute; under it, software switches three
+more lines every expiry, every 2 and every 4, to compare. Switch times read frame by frame from 30 frames/s videos of
+the screen.
+
+| Step | Timer | One expiry (n+1) | Blinking text changes every |
+|---|---|---|---|
+| 1 | 4095, line clock | 0.261 s | 0.523 s |
+| 2 | 2047, line clock | 0.130 s | 0.261 s |
+| 3 | 4095, line clock, timer interrupts off | 0.261 s | 0.522 s |
+| 4 | 0 (stopped) | - | does not change |
+| 5 | 4095, 279 ns clock | 1.14 ms | too fast for the video: see below |
+
+- **The timer drives the blink: it changes on every second expiry**, so a full on-and-off takes four. There is no blink
+  rate independent of the timer.
+- **The timer interrupt does not have to be enabled** in $FF92 or $FF93.
+- **With the timer at zero the blink stands still**, with the characters shown or hidden. Four stops from step 3 were
+  recorded: three ended hidden, one shown.
+- **Stopping the timer counts as one more expiry.** The program writes $FF95 = 0, then $FF94 = 0. Two of the four stops cut
+  the shown half short (0.27 and 0.36 s instead of 0.52 s); counting one extra expiry at the write gives the state seen
+  after all four. In four changes to another running value a non-zero write to $FF94 added none.
+- **The same at 1.79 MHz:** 0.522, 0.260 and 0.520 s in steps 1 to 3, still in step 4 (four stops: three shown, one
+  hidden), 9.70 and 9.72 Hz in step 5. One of those stops shows the extra expiry by itself: the text went off at the stop,
+  at least 44 ms before the next expiry was due; the other three agree with it. Seven changes to another running value
+  added none.
+- Step 5: the text beats against the camera at 9.70 Hz. A change every second expiry would beat at 9.72 Hz (every
+  expiry 10.87, every fourth 10.14), so the 279 ns clock behaves the same.
+- Not tested: the second CoCo 3, or writing zero when the timer is already stopped.
+
 ## Emulators compared (files / their own runs)
 
 | | Lines | Timer reload | Loses interrupts | Source |
