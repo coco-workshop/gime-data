@@ -95,13 +95,17 @@ Seen in both photos taken; not measured, and the cause is not established.
 
 | Mode ($FF98 / $FF99 HRES) | E falls after /HS | /HS shift vs 128-px graphics | /FS after /HS |
 |---|---|---|---|
-| graphics HRES 0-1 (16 / 20 bytes a row) | 1.6 dots | 0 | 133 dots |
-| graphics HRES 2-3 (32 / 40) | 5.6 | 4 earlier | 137 |
-| graphics HRES 4-5 (64 / 80) | 7.6 | 6 earlier | 139 |
-| graphics HRES 6-7 (128 / 160) | 1.6 | 8 later | 125 |
+| graphics HRES 0-1 (16 / 20 bytes a row), 2 colours | 1.6 dots | 0 | 133 dots |
+| graphics HRES 2-3 (32 / 40), 2 colours | 5.6 | 4 earlier | 137 |
+| graphics HRES 4-5 (64 / 80), 2 colours | 7.6 | 6 earlier | 139 |
+| graphics HRES 6-7 (128 / 160), 2 colours | 1.6 | 8 later | 125 |
 | text HRES 0-3 (with or without attributes); CoCo mode with $FF99 HRES 000-011 (HRES 000 as BASIC leaves it) | 5.6 | 4 earlier | 137 |
 | text HRES 4-7; CoCo mode with $FF99 HRES 100-111 | 7.6 | 6 earlier | 139 |
 
+- **The graphics rows were measured with 2 colours only** (GPHASE), which this table did not say until 2026-12-25. With more
+  colours the shift is different: it follows the width of a dot, not the HRES bits. Luc Dion measured all 32 graphics settings on
+  a 1987, to the CPU cycle ([gime-measurements](https://github.com/Frozenbeefpie/gime-measurements), section 3, CC BY 4.0): e.g. 160 bytes in 16
+  colours (320 pixels) behaves as 32 bytes in 2 colours, not as 160 bytes in 2 colours. Not repeated on the machines used here.
 - E phase is taken mod one E cycle and is the same at 0.89 and 1.79 MHz. The shift depends only on the mode: 80 mode
   writes at stepped points in the line gave the same result. 1 dot = 69.8 ns.
 - A mode change makes that one line longer or shorter by the difference (e.g. 908, 910, 916, 926 dots).

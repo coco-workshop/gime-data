@@ -4,6 +4,8 @@ All notable changes to gime-data. Versions follow vMAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- GIME87, /HS phase by mode: the graphics rows of the table are marked as measured with 2 colours; with more colours the
+  phase follows the width of a dot, as Luc Dion measured (gime-measurements, section 3).
 - GIME87: the blink of text with the blink attribute follows the timer, changing on every second expiry (GBLINK), measured
   on the first stock CoCo 3; program `programs/gblink.asm`.
 - Line length: the dot clock named beside the 912 dots corrected to 14.318 MHz (was 28.636 MHz). The measured times are
